@@ -25,9 +25,9 @@
       ],
       "pairing": {
         "food": "Provolone",
-        "biscuit": "Máslové",
-        "biscuit_en": "butter biscuits",
-        "why": "A mild, milky cheese that won't drown out a delicate dram. It lets the apple, grass and flowers shine, and the butter biscuits echo its soft, custardy side."
+        "biscuit": "Brioška s máslem",
+        "biscuit_en": "butter brioche",
+        "why": "A mild, milky cheese that won't drown out a delicate dram. It lets the apple, grass and flowers shine, and the butter brioche echoes its soft, custardy side."
       }
     },
     {
@@ -55,8 +55,8 @@
       ],
       "pairing": {
         "food": "Mature Parmigiano",
-        "biscuit": "Máslové",
-        "biscuit_en": "butter biscuits",
+        "biscuit": "Brioška s máslem",
+        "biscuit_en": "butter brioche",
         "why": "Parmigiano is nutty and a little crunchy, just like the sugared almonds and toasted cereal in the glass. Its saltiness also makes the poached pear taste sweeter."
       }
     },
@@ -115,8 +115,8 @@
       ],
       "pairing": {
         "food": "Jamón serrano",
-        "biscuit": "Máslové",
-        "biscuit_en": "butter biscuits",
+        "biscuit": "Brioška s máslem",
+        "biscuit_en": "butter brioche",
         "why": "Salty, fatty ham meets a waxy, seaside whisky, and the salt brings out its hidden honey. A Spanish pairing for a Spanish passport holder."
       }
     },
