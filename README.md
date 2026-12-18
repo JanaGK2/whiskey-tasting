@@ -32,3 +32,6 @@ Tap any dram at the bottom of the host screen to (re)open it. Double-click a gue
 - Game state is saved in `state.json`, so restarting the server keeps the scores.
 
 QR codes use [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT).
+
+## License
+MIT, see [LICENSE](LICENSE).
