@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1a33">
+<title>Pedro's Whisky Tasting</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="/common.js"></script>
+<script>
+let pid = localStorage.getItem("pid") || "";
+let myName = localStorage.getItem("name") || "";
+let S = null, viewKey = "", picks = new Set(), dirty = false, sending = false;
+const app = $("#app");
+const view = (...k) => app.replaceChildren(...k.filter(x => x !== null && x !== undefined && x !== false));
+const pax = n => `${n} passenger${n===1?"":"s"} on board`;
+
+function render(){
+  const s = S;
+  if (!pid || !s.known){
+    if (pid && !s.known){ pid = ""; localStorage.removeItem("pid"); }
+    return joinView();
+  }
+  if (s.phase === "final") return finalView();
+  if (!s.current || s.phase === "lobby") return lobbyView();
+  if (s.phase === "open") return openView();
+  if (s.phase === "pairing") return pairingView();
+  return revealView();
+}
+
+function joinView(){
+  view(BRAND(),
+    h("div",{class:"center"}, h("img",{class:"avatar pop",src:"/photos/sedona.jpg",alt:""}),
+      h("h1",{},"Pedro's Whisky Tasting"),
+      h("p",{class:"muted"},"8 drams, 4 countries, 1 birthday boy. Guess the flavours, win eternal glory.")),
+    h("div",{class:"pass"},
+      h("div",{class:"top"}, h("span",{},"BOARDING PASS"), h("span",{},"✈️ DXB → 🥃")),
+      h("div",{class:"body"},
+        h("div",{class:"row"},
+          h("div",{}, h("div",{class:"lbl"},"Flight"), h("div",{class:"val"},"PM-008")),
+          h("div",{}, h("div",{class:"lbl"},"Seat"), h("div",{class:"val"},"BAR")),
+          h("div",{}, h("div",{class:"lbl"},"Class"), h("div",{class:"val"},"SINGLE MALT"))),
+        h("div",{class:"tear"}),
+        h("div",{style:"margin-top:14px"}, h("div",{class:"lbl"},"Passenger name"),
+          h("input",{class:"text",id:"name",maxlength:"24",autocomplete:"off",placeholder:"YOUR NAME",value:myName})),
+        h("div",{style:"margin-top:14px"}, h("button",{class:"btn",id:"go",onclick:join},"Check in ✈️")))));
+  $("#name").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+}
+async function join(){
+  const name = $("#name").value.trim();
+  if (!name) return toast("Please type your name");
+  $("#go").disabled = true;
+  try{
+    const r = await api("/api/join", {name, pid});
+    pid = r.pid; myName = name;
+    localStorage.setItem("pid", pid); localStorage.setItem("name", name);
+    viewKey = ""; await poll();
+  }catch(e){ toast(e.message); $("#go").disabled = false; }
+}
+
+function dramHead(d){
+  return h("div",{},
+    h("div",{class:"dram-head"},
+      h("span",{class:"dram-num"},`DRAM ${d.idx+1}/${S.total_drams}`),
+      h("div",{}, h("h2",{},`${d.flag} ${d.name}`), h("div",{class:"muted"}, d.origin))),
+    d.fact ? h("div",{class:"fact"}, h("b",{},"📰 Human Reuters fact: "), d.fact) : null);
+}
+
+function lobbyView(){
+  const me = S.me;
+  view(BRAND(),
+    h("div",{class:"card center"},
+      h("img",{class:"avatar",src:"/photos/glasses.jpg",alt:""}),
+      h("h2",{},`Welcome aboard, ${myName}!`),
+      h("p",{class:"muted"}, S.done_count ? "Refuel your glass. Captain Pedro is pouring the next dram."
+                                          : "Find a seat and a glass. Captain Pedro will pour the first dram shortly."),
+      h("div",{style:"font-size:34px;margin:10px 0"}, h("span",{class:"flying"},"✈️")),
+      h("div",{class:"pill",id:"pc"},pax(S.players))),
+    S.done_count && me ? h("div",{class:"card"}, h("h3",{},`You're #${me.rank} with ${me.total} pts`),
+      board(S.leaderboard, myName, 5)) : null);
+}
+
+function openView(){
+  const d = S.current;
+  const submitted = !!S.my_picks;
+  view(BRAND(), dramHead(d),
+    h("div",{class:"fact",style:"border-left-color:var(--sky)"}, h("b",{style:"color:var(--sky)"},`🎯 ${d.max} of these ${d.chips.length} flavours are real. `), "Find them! +1 for each right one, −1 for each wrong one."),
+    h("div",{class:"chips",id:"chips"}, d.chips.map(f =>
+      h("button",{class:"chip" + (picks.has(f) ? " on" : ""),onclick:e => {
+        picks.has(f) ? picks.delete(f) : picks.add(f); dirty = true;
+        e.currentTarget.classList.toggle("on"); updateBar(); scheduleSave(); }}, h("span",{class:"e"},emo(f)), f))),
+    h("div",{class:"sticky"}, h("div",{class:"inner"},
+      h("div",{class:"status",id:"st"}),
+      h("button",{class:"btn gold",id:"send",onclick:send},""))));
+  updateBar();
+}
+function updateBar(){
+  const st = $("#st"), b = $("#send"); if (!st) return;
+  const saved = !!S.my_picks && !dirty && !sending;
+  st.textContent = (saved ? "✅ Saved automatically · " : (dirty || sending) ? "⏳ Saving… · " : "")
+    + `${picks.size} of ${S.current.max} picked · ${S.submitted}/${S.players} passengers answered`;
+  b.textContent = saved ? "Saved ✓ (you can still change)" : `Save my answers (${picks.size})`;
+  b.disabled = saved;
+}
+let saveTimer = null, saveSeq = 0;
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(send, 350); }
+async function send(){
+  clearTimeout(saveTimer);
+  if (!S || S.phase !== "open" || !S.current) return;
+  const seq = ++saveSeq, idx = S.current.idx, snapshot = [...picks];
+  sending = true; updateBar();
+  try{
+    await api("/api/answer", {pid, picks:snapshot});
+    if (seq === saveSeq && S.current && S.current.idx === idx){ S.my_picks = snapshot; dirty = false; }
+  }catch(e){
+    if (S.phase === "open") { toast("Not saved yet, retrying…"); saveTimer = setTimeout(send, 1500); }
+    else toast(e.message);
+  }
+  if (seq === saveSeq) sending = false;
+  updateBar();
+}
+
+function revealView(){
+  const d = S.current, r = S.my_result, mine = new Set(S.my_picks || []), ok = new Set(d.correct);
+  const me = S.me;
+  view(BRAND(), dramHead(d),
+    h("div",{class:"breaking"}, h("div",{class:"tag"},"BREAKING"),
+      h("div",{class:"msg"},`Human Reuters confirms the flavours: ${d.correct.join(", ")}`)),
+    h("div",{class:"card center pop"},
+      r ? h("div",{}, h("div",{class:"big",style:`color:${r.points>0?"var(--gold)":"var(--red)"}`},`+${r.points}`),
+            h("div",{class:"muted"},`${r.good} right · ${r.bad} wrong`),
+            h("p",{style:"font-size:18px;margin:10px 0 0"}, quip(r.points, d.max, r.bad)))
+        : h("div",{}, h("div",{class:"big"},"+0"), h("p",{},"You missed the gate on this one! Were you at the bar?")),
+      me ? h("p",{class:"pill",style:"margin-top:12px"},`You're #${me.rank} of ${S.players} · ${me.total} pts total`) : null),
+    h("div",{class:"chips"}, d.chips.map(f => {
+      const cls = mine.has(f) ? (ok.has(f) ? "good" : "bad") : (ok.has(f) ? "miss" : "dim");
+      const mark = cls === "good" ? " ✓" : cls === "bad" ? " ✗" : "";
+      return h("div",{class:"chip " + cls}, h("span",{class:"e"},emo(f)), f + mark);
+    })),
+    h("p",{class:"muted center",style:"font-size:13px"},"Green ✓ = you got it · Red ✗ = not in the notes · Dashed = you missed it"),
+    h("div",{class:"card"}, h("h3",{},"Departures board"), board(S.leaderboard, myName, 5)));
+}
+
+function pairingView(){
+  const d = S.current, p = d.pairing || {}, me = S.me;
+  view(BRAND(), dramHead(d),
+    h("div",{class:"card pop pairing"},
+      h("div",{class:"lbl"},"🍽️ Recommended pairing"),
+      h("div",{class:"food"}, p.food || "Chef's surprise"),
+      p.biscuit ? h("div",{class:"bisc"}, "🍪 Sušenky: ", h("b",{}, p.biscuit), p.biscuit_en ? ` (${p.biscuit_en})` : "") : null,
+      p.why ? h("p",{class:"why"}, h("b",{},"Why it works: "), p.why) : null),
+    me ? h("div",{class:"card"}, h("h3",{},`You're #${me.rank} with ${me.total} pts`), board(S.leaderboard, myName, 5)) : null);
+}
+
+function finalView(){
+  const lb = S.leaderboard, me = S.me;
+  const winners = lb.filter(r => r.rank === 1).map(r => r.name).join(" & ");
+  view(BRAND(),
+    h("div",{class:"card center pop"},
+      h("div",{style:"font-size:48px"},"🏆"),
+      h("h1",{},winners || "Nobody?"),
+      h("p",{class:"muted"},"Official Palate of Pedro's Birthday"),
+      h("img",{src:"/photos/bucees.jpg",style:"width:100%;border-radius:14px;margin-top:10px",alt:""}),
+      h("p",{class:"muted",style:"font-size:13px"},"Pedro's live reaction to the results (probably).")),
+    me ? h("div",{class:"card center"}, h("h2",{},`You finished #${me.rank}`), h("p",{},`${me.total} points`)) : null,
+    h("div",{class:"card"}, h("h3",{},"Final departures board"), board(lb, myName)),
+    h("p",{class:"center",style:"font-size:20px"},"🎂 Happy birthday, Pedro! ¡Salud! Na zdraví! 🥃"));
+}
+
+async function poll(){
+  try{
+    const s = await api("/api/state?pid=" + encodeURIComponent(pid));
+    const curIdx = s.current ? s.current.idx : -1;
+    const key = [s.known && !!pid, s.phase, curIdx, s.done_count, s.phase==="revealed" ? s.me && s.me.total : ""].join("|");
+    const changedDram = !S || !S.current || curIdx !== S.current.idx || s.phase !== S.phase;
+    S = s;
+    if (key !== viewKey){
+      if (changedDram && s.phase === "open"){ picks = new Set(s.my_picks || []); dirty = false; sending = false; }
+      viewKey = key; render(); window.scrollTo(0,0);
+    } else if (s.phase === "open"){ updateBar(); }
+    else if ($("#pc")) $("#pc").textContent = pax(s.players);
+  }catch(e){ /* wifi hiccup: try again next tick */ }
+}
+poll(); setInterval(poll, 1500);
+</script>
+</body>
+</html>

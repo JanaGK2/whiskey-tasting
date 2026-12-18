@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Host · Pedro's Whisky Tasting</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .host{max-width:1400px;margin:0 auto;padding:18px 24px 40px}
+  .grid{display:grid;grid-template-columns:340px minmax(0,1fr) 360px;gap:20px;align-items:start}
+  @media (max-width:1100px){.grid{grid-template-columns:1fr}}
+  #qr{background:#fff;border-radius:14px;padding:12px;display:flex;justify-content:center}
+  #qr img{width:100%;max-width:300px;image-rendering:pixelated}
+  .url{font-family:var(--mono);font-size:20px;color:var(--gold);text-align:center;margin-top:10px;word-break:break-all}
+  .plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .plist .pill{cursor:default}
+  .plist .pill.ok{background:#1f7a52}
+  .dlist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+  .dlist .btn{font-size:14px;padding:12px 8px}
+  .dlist .btn.done{background:#1f7a52}
+  .dlist .btn.cur{outline:3px solid var(--gold)}
+  .stage h1{font-size:44px}
+  .stage .chips{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stage .chip{font-size:18px}
+  .ctrl{display:flex;gap:10px;margin-top:14px}
+  .hero{width:100%;max-height:420px;object-fit:cover;border-radius:16px}
+  .board .r{font-size:22px;grid-template-columns:56px 1fr 80px}
+  .small .btn{font-size:13px;padding:8px}
+</style>
+</head>
+<body>
+<div class="host" id="app"></div>
+<script src="/common.js"></script>
+<script src="/qrcode.js"></script>
+<script>
+const KEY = new URLSearchParams(location.search).get("key") || "";
+const app = $("#app");
+let S = null, viewKey = "", armed = "", photoIdx = 0;
+const PHOTOS = ["/photos/sedona.jpg","/photos/glasses.jpg","/photos/homealone.jpg","/photos/bucees.jpg"];
+
+async function act(a, body={}){
+  try{ await api(`/api/host/${a}?key=${encodeURIComponent(KEY)}`, body); viewKey = ""; await poll(); }
+  catch(e){ toast(e.message); }
+}
+function confirmBtn(id, label, cls, fn){
+  return h("button",{class:"btn " + cls,onclick:() => {
+    if (armed === id){ armed = ""; fn(); }
+    else { armed = id; viewKey = ""; render(); setTimeout(() => { if (armed === id){ armed = ""; viewKey=""; render(); } }, 4000); }
+  }}, armed === id ? "Tap again to confirm" : label);
+}
+
+function qrImg(url){
+  const q = qrcode(0, "M"); q.addData(url); q.make();
+  const d = h("div",{}); d.innerHTML = q.createImgTag(8, 8); return d.firstChild;
+}
+
+function nextDram(){
+  for (let i = 0; i < S.drams.length; i++) if (!S.revealed.includes(i)) return i;
+  return null;
+}
+
+function stage(){
+  const cd = S.current_dram;
+  if (S.phase === "final"){
+    const lb = S.leaderboard, w = lb.filter(r => r.rank === 1).map(r => r.name).join(" & ");
+    return h("div",{class:"card center stage pop"},
+      h("div",{style:"font-size:80px"},"🏆"), h("h1",{}, w || "Nobody played!"),
+      h("p",{class:"muted",style:"font-size:20px"},"Official Palate of Pedro's Birthday"),
+      h("img",{class:"hero",src:"/photos/bucees.jpg",alt:""}),
+      h("p",{style:"font-size:26px"},"🎂 Happy birthday, Pedro! ¡Salud! Na zdraví! 🥃"));
+  }
+  if (!cd || S.phase === "lobby"){
+    const n = nextDram();
+    return h("div",{class:"card center stage"},
+      h("h1",{},"✈️ Pedro Airlines"), h("p",{class:"muted",style:"font-size:20px"},"Scan the code to check in for the tasting"),
+      h("img",{class:"hero",id:"hero",src:PHOTOS[photoIdx % PHOTOS.length],alt:""}),
+      h("div",{class:"ctrl"}, n !== null
+        ? h("button",{class:"btn gold",onclick:() => act("open",{idx:n})},`Pour dram ${n+1}: ${S.drams[n].name} ▶`)
+        : h("button",{class:"btn gold",onclick:() => act("final")},"🏆 Announce the winner")));
+  }
+  const n0 = nextDram();
+  const pourBtn = n0 !== null
+    ? h("button",{class:"btn gold",onclick:() => act("open",{idx:n0})},`Pour dram ${n0+1}: ${S.drams[n0].name} ▶`)
+    : h("button",{class:"btn gold",onclick:() => act("final")},"🏆 Announce the winner");
+  if (S.phase === "pairing"){
+    const p = cd.pairing || {};
+    return h("div",{class:"card stage pop pairing"},
+      h("div",{class:"dram-head"}, h("span",{class:"dram-num"},`DRAM ${cd.idx+1}/${S.drams.length}`),
+        h("div",{}, h("h1",{},`${cd.flag} ${cd.name}`), h("div",{class:"muted",style:"font-size:20px"},cd.origin))),
+      h("div",{class:"lbl",style:"margin-top:24px;font-size:16px"},"🍽️ Recommended pairing"),
+      h("div",{class:"food",style:"font-size:56px"}, p.food || "Chef's surprise"),
+      p.biscuit ? h("div",{class:"bisc",style:"font-size:26px"}, "🍪 Sušenky: ", h("b",{}, p.biscuit), p.biscuit_en ? ` (${p.biscuit_en})` : "") : null,
+      p.why ? h("p",{class:"why",style:"font-size:24px"}, h("b",{},"Why it works: "), p.why) : null,
+      h("div",{class:"ctrl",style:"margin-top:24px"}, pourBtn,
+        h("button",{class:"btn ghost",style:"max-width:220px",onclick:() => act("lobby")},"Break / photos")));
+  }
+  const revealed = S.phase === "revealed";
+  const ok = new Set(cd.correct || []);
+  const subs = S.players.filter(p => p.submitted).length;
+  const n = nextDram();
+  return h("div",{class:"card stage"},
+    h("div",{class:"dram-head"}, h("span",{class:"dram-num"},`DRAM ${cd.idx+1}/${S.drams.length}`),
+      h("div",{}, h("h1",{},`${cd.flag} ${cd.name}`), h("div",{class:"muted",style:"font-size:20px"},cd.origin))),
+    cd.fact ? h("div",{class:"fact",style:"font-size:18px"}, h("b",{},"📰 Human Reuters fact: "), cd.fact) : null,
+    !revealed ? h("div",{class:"fact",style:"font-size:20px;border-left-color:var(--sky)"}, h("b",{style:"color:var(--sky)"},`🎯 ${cd.max} real flavours are hiding among these ${cd.chips.length}`)) : null,
+    revealed ? h("div",{class:"breaking",style:"font-size:18px"}, h("div",{class:"tag"},"BREAKING"),
+      h("div",{class:"msg",style:"font-size:18px"}, cd.notes || "")) : null,
+    h("div",{class:"chips"}, cd.chips.map(f => h("div",{class:"chip" + (revealed ? (ok.has(f) ? " good" : " dim") : "")},
+      h("span",{class:"e"},emo(f)), f))),
+    revealed
+      ? h("div",{class:"ctrl"},
+          h("button",{class:"btn gold",onclick:() => act("pairing")},"🧀 Show the pairing ▶"),
+          h("button",{class:"btn ghost",style:"max-width:260px",onclick:() => act(n !== null ? "open" : "final", n !== null ? {idx:n} : {})},
+            n !== null ? `Skip to dram ${n+1}` : "Skip to winner"))
+      : h("div",{class:"ctrl"},
+          h("button",{class:"btn gold",onclick:() => act("reveal")},`Close the gate & reveal (${subs}/${S.players.length} answered)`)));
+}
+
+function render(){
+  const s = S;
+  app.replaceChildren(BRAND(),
+    h("div",{class:"grid"},
+      h("div",{},
+        h("div",{class:"card"},
+          h("h3",{class:"center"},"Join the tasting"),
+          h("div",{id:"qr"}, qrImg(s.join_url)),
+          h("div",{class:"url"}, s.join_url.replace("http://",""))),
+        h("div",{class:"card"},
+          h("h3",{},`Passengers (${s.players.length})`),
+          h("div",{class:"plist"}, s.players.map(p => h("span",{class:"pill" + (p.submitted && s.phase==="open" ? " ok" : ""),
+              title:"Double-click to remove", ondblclick:() => act("kick",{pid:p.pid})},
+            (p.submitted && s.phase==="open" ? "✓ " : "") + p.name))),
+          h("p",{class:"muted",style:"font-size:12px"},"Green = answered this dram. Double-click a name to remove it."))),
+      h("div",{}, stage(),
+        h("div",{class:"dlist"}, s.drams.map(d => h("button",{
+          class:"btn ghost" + (s.revealed.includes(d.idx) ? " done" : "") + (s.current === d.idx ? " cur" : ""),
+          onclick:() => act("open",{idx:d.idx})}, `${d.idx+1}. ${d.flag} ${d.name}`))),
+        h("p",{class:"muted",style:"font-size:12px"},"Tap any dram to (re)open it. Green = already revealed.")),
+      h("div",{},
+        h("div",{class:"card"}, h("h3",{},"🛫 Departures board"), board(s.leaderboard.map(r => r), "")),
+        h("div",{class:"card small"},
+          h("div",{class:"ctrl"},
+            confirmBtn("final","🏆 Winner now","ghost",() => act("final")),
+            confirmBtn("reset","Reset game","ghost",() => act("reset"))),
+          h("p",{class:"muted",style:"font-size:12px"},`Host from your phone: ${s.join_url}host?key=${s.host_key}`)))));
+}
+
+async function poll(){
+  try{
+    const s = await api(`/api/host/state?key=${encodeURIComponent(KEY)}`);
+    const key = JSON.stringify([s.phase, s.current, s.revealed, s.players, s.leaderboard.map(r => [r.name,r.total]), s.join_url]);
+    S = s;
+    if (key !== viewKey){ viewKey = key; render(); }
+  }catch(e){
+    app.replaceChildren(h("div",{class:"card"}, h("h2",{},"Host screen"), h("p",{}, e.message === "host only"
+      ? "This page only works on the computer running the game, or with the host link printed in the terminal."
+      : "Can't reach the game server. Is the terminal window still open?")));
+    viewKey = "";
+  }
+}
+setInterval(() => { photoIdx++; const im = $("#hero"); if (im && S && S.phase === "lobby") im.src = PHOTOS[photoIdx % PHOTOS.length]; }, 6000);
+poll(); setInterval(poll, 1500);
+</script>
+</body>
+</html>

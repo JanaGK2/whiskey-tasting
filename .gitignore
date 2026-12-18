@@ -1,0 +1,7 @@
+state.json
+state.json.tmp
+static/photos/*.jpg
+static/photos/*.jpeg
+static/photos/*.png
+__pycache__/
+.DS_Store

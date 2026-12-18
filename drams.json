@@ -1,0 +1,248 @@
+{
+  "_comment": "Edit freely. 'correct' are the flavours that score +1, 'decoys' score -1. Order of this list = order on the host screen.",
+  "drams": [
+    {
+      "name": "Aultmore 12",
+      "origin": "Speyside, Scotland",
+      "flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "fact": "Aultmore sits on the Foggie Moss, which is why locals call it 'the Nectar of the Foggie Moss'.",
+      "notes": "Nose: fresh grass, herbs, floral. Palate: crisp apples, ripe fruits, rosemary, thyme. Finish: delicate, floral, herbal.",
+      "correct": [
+        "Fresh grass",
+        "Flowers",
+        "Green apple",
+        "Rosemary",
+        "Thyme"
+      ],
+      "decoys": [
+        "Peat smoke",
+        "Dark chocolate",
+        "Coffee",
+        "Sherry",
+        "Liquorice",
+        "Coconut",
+        "Tobacco"
+      ],
+      "pairing": {
+        "food": "Provolone",
+        "biscuit": "Máslové",
+        "biscuit_en": "butter biscuits",
+        "why": "A mild, milky cheese that won't drown out a delicate dram. It lets the apple, grass and flowers shine, and the butter biscuits echo its soft, custardy side."
+      }
+    },
+    {
+      "name": "Aultmore 21",
+      "origin": "Speyside, Scotland",
+      "flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "fact": "Same distillery as the previous dram, with nine more years in the barrel. Older than some of the guests' cars.",
+      "notes": "Nose: sugared almonds, toasted cereals, ground coffee. Palate: poached pears, nutty sweetness, gentle spices, herbs. Finish: long and elegant.",
+      "correct": [
+        "Almonds",
+        "Toasted cereal",
+        "Coffee",
+        "Pear",
+        "Gentle spice",
+        "Herbs"
+      ],
+      "decoys": [
+        "Peat smoke",
+        "Sea salt",
+        "Lemon",
+        "Strawberry",
+        "Liquorice",
+        "Candle wax",
+        "Coconut"
+      ],
+      "pairing": {
+        "food": "Mature Parmigiano",
+        "biscuit": "Máslové",
+        "biscuit_en": "butter biscuits",
+        "why": "Parmigiano is nutty and a little crunchy, just like the sugared almonds and toasted cereal in the glass. Its saltiness also makes the poached pear taste sweeter."
+      }
+    },
+    {
+      "name": "Johnnie Walker Gold Label Reserve",
+      "origin": "Blended Scotch, Scotland",
+      "flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "fact": "John Walker started out as a grocer in Kilmarnock in 1820. The heart of Gold Label is Clynelish, which you'll meet next.",
+      "notes": "Nose: honey, caramel, fresh banana. Palate: tropical fruit, creamy vanilla. Finish: lingering sweetness and smoke.",
+      "correct": [
+        "Honey",
+        "Caramel",
+        "Banana",
+        "Tropical fruit",
+        "Vanilla",
+        "Smoke"
+      ],
+      "decoys": [
+        "Sea salt",
+        "Rosemary",
+        "Liquorice",
+        "Leather",
+        "Dark chocolate",
+        "Candle wax",
+        "Fresh grass"
+      ],
+      "pairing": {
+        "food": "Milk chocolate 45%",
+        "biscuit": "Skořicové",
+        "biscuit_en": "cinnamon biscuits",
+        "why": "Creamy milk chocolate doubles down on the honey, caramel and vanilla. The cinnamon biscuits pick up the gentle spice and that wisp of smoke at the end."
+      }
+    },
+    {
+      "name": "Clynelish 14",
+      "origin": "Brora, Highlands, Scotland",
+      "flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "fact": "Clynelish is famous among whisky nerds for its 'waxy' character, and it's a key malt in Johnnie Walker blends.",
+      "notes": "Nose: scented candle wax, dried flowers, brown sugar. Palate: creamy texture, maritime character. Finish: salty, dry, slightly bitter.",
+      "correct": [
+        "Candle wax",
+        "Dried flowers",
+        "Brown sugar",
+        "Creamy",
+        "Sea salt",
+        "Bitter"
+      ],
+      "decoys": [
+        "Banana",
+        "Coffee",
+        "Dark chocolate",
+        "Coconut",
+        "Strawberry",
+        "Liquorice",
+        "Tobacco"
+      ],
+      "pairing": {
+        "food": "Jamón serrano",
+        "biscuit": "Máslové",
+        "biscuit_en": "butter biscuits",
+        "why": "Salty, fatty ham meets a waxy, seaside whisky, and the salt brings out its hidden honey. A Spanish pairing for a Spanish passport holder."
+      }
+    },
+    {
+      "name": "Glen Moray 15",
+      "origin": "Elgin, Speyside, Scotland",
+      "flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "fact": "Glen Moray was a brewery before it became a distillery in 1897. Beer first, whisky later: a sensible career path.",
+      "notes": "Nose: sherry oak, butter toffee, dark chocolate, mixed spices. Palate: wine, oak, spiced dark chocolate, slight smoke. Finish: lingering oak and dried fruit sweetness.",
+      "correct": [
+        "Sherry",
+        "Toffee",
+        "Dark chocolate",
+        "Mixed spice",
+        "Red wine",
+        "Oak",
+        "Dried fruit"
+      ],
+      "decoys": [
+        "Fresh grass",
+        "Banana",
+        "Sea salt",
+        "Lemon",
+        "Coconut",
+        "Rosemary",
+        "Mint"
+      ],
+      "pairing": {
+        "food": "Dark chocolate 70% (St. Vincent)",
+        "biscuit": "Ovesné s ořechy",
+        "biscuit_en": "oat biscuits with nuts",
+        "why": "Bittersweet dark chocolate matches the sherry oak and spiced chocolate notes. The oat and nut biscuits echo the dried fruit and toffee."
+      }
+    },
+    {
+      "name": "Nikka Coffey Malt",
+      "origin": "Miyagikyo, Japan",
+      "flag": "🇯🇵",
+      "fact": "Nikka's founder Masataka Taketsuru learned to make whisky in Scotland and came home with a Scottish wife, Rita.",
+      "notes": "Nose: lemon, pear, pepper, vanilla, milky coffee. Palate: clementine, orange, coffee, praline, vanilla cream, plum. Finish: prunes, Mirabelle plum, liquorice.",
+      "correct": [
+        "Lemon",
+        "Pear",
+        "Vanilla",
+        "Coffee",
+        "Orange",
+        "Plum",
+        "Liquorice"
+      ],
+      "decoys": [
+        "Peat smoke",
+        "Sea salt",
+        "Banana",
+        "Leather",
+        "Mint",
+        "Coconut",
+        "Rosemary"
+      ],
+      "pairing": {
+        "food": "Milk chocolate 45%",
+        "biscuit": "Kokosky",
+        "biscuit_en": "coconut macaroons",
+        "why": "Coffee, vanilla and praline plus milk chocolate is basically a mocha praline. Coconut macaroons add a creamy, tropical sweetness."
+      }
+    },
+    {
+      "name": "Don Michael Andean Black",
+      "origin": "Peru",
+      "flag": "🇵🇪",
+      "fact": "Made from Andean purple corn, the same maíz morado that goes into chicha morada. Pedro's homeland in a glass!",
+      "notes": "Nose: toasted corn, vanilla, smoke, chestnuts, raisins, dried apricots, coconut, dark chocolate. Palate: cinnamon, cardamom, oak, dried fruits. Finish: coffee, caramelised corn.",
+      "correct": [
+        "Toasted corn",
+        "Vanilla",
+        "Coconut",
+        "Cinnamon",
+        "Cardamom",
+        "Coffee",
+        "Raisins"
+      ],
+      "decoys": [
+        "Sea salt",
+        "Green apple",
+        "Candle wax",
+        "Rosemary",
+        "Lemon",
+        "Mint",
+        "Tobacco"
+      ],
+      "pairing": {
+        "food": "Dark chocolate 75% (Cuba)",
+        "biscuit": "Skořicové",
+        "biscuit_en": "cinnamon biscuits",
+        "why": "Intense Latin American cocoa is strong enough for the toasted corn, coffee and cinnamon of this Peruvian dram. The cinnamon biscuits turn the spice up even more."
+      }
+    },
+    {
+      "name": "Talisker 10",
+      "origin": "Isle of Skye, Scotland",
+      "flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "fact": "Talisker, founded in 1830, is the oldest working distillery on Skye. Robert Louis Stevenson called it 'the king o' drinks'.",
+      "notes": "Nose: peat smoke, sea salt, oysters, sweet citrus. Palate: dried fruit, smoke, barley malt, pepper. Finish: long, warming, peppery and sweet.",
+      "correct": [
+        "Peat smoke",
+        "Sea salt",
+        "Oysters",
+        "Sweet citrus",
+        "Dried fruit",
+        "Black pepper",
+        "Malt"
+      ],
+      "decoys": [
+        "Banana",
+        "Coconut",
+        "Rosemary",
+        "Candle wax",
+        "Strawberry",
+        "Coffee",
+        "Mint"
+      ],
+      "pairing": {
+        "food": "Pecorino Romano",
+        "biscuit": "Kakaové s kokosem",
+        "biscuit_en": "cocoa coconut biscuits",
+        "why": "A sharp, salty sheep's cheese is one of the few things that can stand up to peat smoke and pepper. The sweet cocoa coconut biscuits give a campfire-dessert contrast to finish the night."
+      }
+    }
+  ]
+}
