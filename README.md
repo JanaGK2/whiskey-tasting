@@ -21,6 +21,8 @@ If macOS asks "Allow incoming network connections?", click **Allow**.
 3. **Show the pairing**: shows the primary and secondary pairing and why they work.
 4. After the last dram: **Announce the winner**.
 
+Latecomers can join at any time: they get their own **catch-up flight** on their phone, starting from dram 1 at their own pace, then join the live game.
+
 Tap any dram at the bottom of the host screen to (re)open it. Double-click a guest's name to remove them. **Reset game** (tap twice) clears everyone.
 
 ## Scoring

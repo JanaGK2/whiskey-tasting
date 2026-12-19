@@ -107,6 +107,13 @@ def dram_public(idx, reveal, pairing=False):
     return out
 
 
+def catchup_pending(pid):
+    """Drams this player still has to taste on their own catch-up flight, in tasting order."""
+    p = STATE["players"].get(pid) or {}
+    done = set(p.get("cu_done", []))
+    return sorted(i for i in set(p.get("catchup", [])) if i not in done)
+
+
 def public_state(pid):
     cur = STATE["current"]
     revealed = cur is not None and cur in STATE["revealed"]
@@ -130,6 +137,21 @@ def public_state(pid):
             if revealed:
                 pts, g, b = dram_score(cur, answers[pid])
                 res["my_result"] = {"points": pts, "good": g, "bad": b}
+    pend = catchup_pending(pid)
+    if pend:
+        idx = pend[0]
+        p = STATE["players"][pid]
+        locked = idx in p.get("cu_locked", [])
+        cu = {"left": len(pend), "total": len(p.get("catchup", [])),
+              "step": "result" if locked else "answer",
+              "dram": dram_public(idx, locked, locked)}
+        picks = STATE["answers"].get(str(idx), {}).get(pid)
+        if picks is not None:
+            cu["picks"] = picks
+        if locked:
+            pts, g, b = dram_score(idx, picks or [])
+            cu["result"] = {"points": pts, "good": g, "bad": b}
+        res["catchup"] = cu
     return res
 
 
@@ -144,7 +166,8 @@ def host_state():
         "drams": [{"idx": i, "name": d["name"], "flag": d.get("flag", ""),
                    "origin": d["origin"]} for i, d in enumerate(DRAMS)],
         "current_dram": dram_public(cur, cur in STATE["revealed"], STATE["phase"] == "pairing") if cur is not None else None,
-        "players": [{"pid": pid, "name": p["name"], "submitted": pid in answers}
+        "players": [{"pid": pid, "name": p["name"], "submitted": pid in answers,
+                     "catchup_left": len(catchup_pending(pid))}
                     for pid, p in STATE["players"].items()],
         "leaderboard": lb,
         "host_key": STATE["host_key"],
@@ -255,7 +278,10 @@ class Handler(BaseHTTPRequestHandler):
                     if name.lower() in taken:
                         return self.send_json({"error": "That name is taken. Add an initial?"}, 400)
                     pid = secrets.token_hex(6)
-                STATE["players"][pid] = {"name": name}
+                    STATE["players"][pid] = {"name": name, "catchup": list(STATE["revealed"]),
+                                             "cu_done": [], "cu_locked": []}
+                else:
+                    STATE["players"][pid]["name"] = name
                 save_state()
                 return self.send_json({"pid": pid})
             if u.path == "/api/answer":
@@ -263,14 +289,33 @@ class Handler(BaseHTTPRequestHandler):
                 cur = STATE["current"]
                 if pid not in STATE["players"]:
                     return self.send_json({"error": "unknown player"}, 400)
-                if STATE["phase"] != "open" or cur is None:
+                target = cur
+                if "idx" in body and body["idx"] is not None:
+                    target = int(body["idx"])
+                pend = catchup_pending(pid)
+                pl = STATE["players"][pid]
+                is_catchup = bool(pend) and target == pend[0] and target not in pl.get("cu_locked", [])
+                if not is_catchup and (STATE["phase"] != "open" or cur is None or target != cur):
                     return self.send_json({"error": "The gate is closed for this dram"}, 409)
-                chips = set(DRAMS[cur]["chips"])
+                chips = set(DRAMS[target]["chips"])
                 picks = [p for p in body.get("picks", []) if p in chips]
-                STATE["answers"].setdefault(str(cur), {})[pid] = list(dict.fromkeys(picks))
+                STATE["answers"].setdefault(str(target), {})[pid] = list(dict.fromkeys(picks))
                 save_state()
                 return self.send_json({"ok": True})
 
+            if u.path in ("/api/catchup/lock", "/api/catchup/next"):
+                pid = str(body.get("pid") or "")
+                pend = catchup_pending(pid)
+                if not pend or int(body.get("idx", -1)) != pend[0]:
+                    return self.send_json({"ok": True})  # already moved on
+                pl = STATE["players"][pid]
+                if u.path.endswith("lock"):
+                    STATE["answers"].setdefault(str(pend[0]), {}).setdefault(pid, [])
+                    pl.setdefault("cu_locked", []).append(pend[0])
+                else:
+                    pl.setdefault("cu_done", []).append(pend[0])
+                save_state()
+                return self.send_json({"ok": True})
             if not u.path.startswith("/api/host/"):
                 return self.send_json({"error": "not found"}, 404)
             if not self.is_host(qs, body):
@@ -289,6 +334,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json({"error": "no dram open"}, 400)
                 if STATE["current"] not in STATE["revealed"]:
                     STATE["revealed"].append(STATE["current"])
+                cur = STATE["current"]
+                answered = STATE["answers"].get(str(cur), {})
+                for ppid, pl in STATE["players"].items():
+                    if catchup_pending(ppid) and ppid not in answered and cur not in pl.get("catchup", []):
+                        pl["catchup"].append(cur)
                 STATE["phase"] = "revealed"
             elif action == "pairing":
                 if STATE["current"] is None or STATE["current"] not in STATE["revealed"]:

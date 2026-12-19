@@ -130,8 +130,8 @@ function render(){
           h("h3",{},`Passengers (${s.players.length})`),
           h("div",{class:"plist"}, s.players.map(p => h("span",{class:"pill" + (p.submitted && s.phase==="open" ? " ok" : ""),
               title:"Double-click to remove", ondblclick:() => act("kick",{pid:p.pid})},
-            (p.submitted && s.phase==="open" ? "✓ " : "") + p.name))),
-          h("p",{class:"muted",style:"font-size:12px"},"Green = answered this dram. Double-click a name to remove it."))),
+            (p.submitted && s.phase==="open" ? "✓ " : "") + p.name + (p.catchup_left ? ` · catching up (${p.catchup_left} to go)` : "")))),
+          h("p",{class:"muted",style:"font-size:12px"},"Green = answered this dram. Latecomers start from dram 1 on their own catch-up flight. Double-click a name to remove it."))),
       h("div",{}, stage(),
         h("div",{class:"dlist"}, s.drams.map(d => h("button",{
           class:"btn ghost" + (s.revealed.includes(d.idx) ? " done" : "") + (s.current === d.idx ? " cur" : ""),

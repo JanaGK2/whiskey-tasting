@@ -25,6 +25,7 @@ function render(){
     return joinView();
   }
   if (s.phase === "final") return finalView();
+  if (s.catchup) return s.catchup.step === "answer" ? cuAnswerView() : cuResultView();
   if (!s.current || s.phase === "lobby") return lobbyView();
   if (s.phase === "open") return openView();
   if (s.phase === "pairing") return pairingView();
@@ -107,20 +108,93 @@ function updateBar(){
 }
 let saveTimer = null, saveSeq = 0;
 function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(send, 350); }
+function answerTarget(){
+  if (!S) return null;
+  if (S.catchup) return S.catchup.step === "answer" ? S.catchup.dram.idx : null;
+  return (S.phase === "open" && S.current) ? S.current.idx : null;
+}
 async function send(){
   clearTimeout(saveTimer);
-  if (!S || S.phase !== "open" || !S.current) return;
-  const seq = ++saveSeq, idx = S.current.idx, snapshot = [...picks];
-  sending = true; updateBar();
+  const idx = answerTarget();
+  if (idx === null) return true;
+  const seq = ++saveSeq, snapshot = [...picks];
+  sending = true; bar();
+  let ok = false;
   try{
-    await api("/api/answer", {pid, picks:snapshot});
-    if (seq === saveSeq && S.current && S.current.idx === idx){ S.my_picks = snapshot; dirty = false; }
+    await api("/api/answer", {pid, idx, picks:snapshot});
+    ok = true;
+    if (seq === saveSeq && answerTarget() === idx){
+      if (S.catchup) S.catchup.picks = snapshot; else S.my_picks = snapshot;
+      dirty = false;
+    }
   }catch(e){
-    if (S.phase === "open") { toast("Not saved yet, retrying…"); saveTimer = setTimeout(send, 1500); }
+    if (answerTarget() === idx) { toast("Not saved yet, retrying…"); saveTimer = setTimeout(send, 1500); }
     else toast(e.message);
   }
   if (seq === saveSeq) sending = false;
-  updateBar();
+  bar();
+  return ok;
+}
+const bar = () => (S && S.catchup) ? cuBar() : updateBar();
+
+/* ---------- catch-up flight for latecomers ---------- */
+function cuHeader(){
+  const c = S.catchup, n = c.total - c.left + 1;
+  return h("div",{class:"breaking"}, h("div",{class:"tag",style:"background:var(--blue)"},"CATCH-UP FLIGHT"),
+    h("div",{class:"msg"},`Dram ${n} of ${c.total} to catch up. Taste at your own pace, then you'll join the live flight.`));
+}
+function cuAnswerView(){
+  const d = S.catchup.dram;
+  view(BRAND(), cuHeader(), dramHead(d),
+    h("div",{class:"fact",style:"border-left-color:var(--sky)"}, h("b",{style:"color:var(--sky)"},`🎯 ${d.max} of these ${d.chips.length} flavours are real. `), "+1 for each right one, −1 for each wrong one."),
+    h("div",{class:"chips"}, d.chips.map(f =>
+      h("button",{class:"chip" + (picks.has(f) ? " on" : ""),onclick:e => {
+        picks.has(f) ? picks.delete(f) : picks.add(f); dirty = true;
+        e.currentTarget.classList.toggle("on"); bar(); scheduleSave(); }}, h("span",{class:"e"},emo(f)), f))),
+    h("div",{class:"sticky"}, h("div",{class:"inner"},
+      h("div",{class:"status",id:"st"}),
+      h("button",{class:"btn gold",id:"send",onclick:cuLock},"Lock in & reveal ▶"))));
+  cuBar();
+}
+function cuBar(){
+  const st = $("#st"), b = $("#send"); if (!st || !S.catchup || S.catchup.step !== "answer") return;
+  st.textContent = ((dirty || sending) ? "⏳ Saving… · " : "✅ Saved · ") + `${picks.size} of ${S.catchup.dram.max} picked`;
+  b.disabled = locking;
+}
+let locking = false;
+async function cuLock(){
+  if (locking) return;
+  locking = true; cuBar();
+  const idx = S.catchup.dram.idx;
+  if (await send()){
+    try{ await api("/api/catchup/lock", {pid, idx}); }catch(e){ toast(e.message); }
+  }
+  locking = false; viewKey = ""; await poll();
+}
+function cuResultView(){
+  const c = S.catchup, d = c.dram, r = c.result, mine = new Set(c.picks || []), ok = new Set(d.correct || []);
+  const p = d.pairing || {}, me = S.me, last = c.left <= 1;
+  view(BRAND(), cuHeader(), dramHead(d),
+    h("div",{class:"card center pop"},
+      h("div",{class:"big",style:`color:${r.points>0?"var(--gold)":"var(--red)"}`},`+${r.points}`),
+      h("div",{class:"muted"},`${r.good} right · ${r.bad} wrong`),
+      h("p",{style:"font-size:18px;margin:10px 0 0"}, quip(r.points, d.max, r.bad)),
+      me ? h("p",{class:"pill",style:"margin-top:12px"},`You're #${me.rank} of ${S.players} · ${me.total} pts total`) : null),
+    h("div",{class:"chips"}, d.chips.map(f => {
+      const cls = mine.has(f) ? (ok.has(f) ? "good" : "bad") : (ok.has(f) ? "miss" : "dim");
+      return h("div",{class:"chip " + cls}, h("span",{class:"e"},emo(f)), f + (cls==="good"?" ✓":cls==="bad"?" ✗":""));
+    })),
+    h("div",{class:"card pairing"},
+      h("div",{class:"lbl"},"🍽️ Primary pairing"),
+      h("div",{class:"food"}, p.primary || "Chef's surprise"),
+      p.secondary ? h("div",{class:"bisc"}, "Secondary pairing: ", h("b",{}, p.secondary)) : null,
+      p.why ? h("p",{class:"why"}, h("b",{},"Why it works: "), p.why) : null),
+    h("div",{class:"sticky"}, h("div",{class:"inner"},
+      h("button",{class:"btn gold",id:"next",onclick:async () => {
+        $("#next").disabled = true;
+        try{ await api("/api/catchup/next", {pid, idx:d.idx}); }catch(e){ toast(e.message); }
+        viewKey = ""; await poll();
+      }}, last ? "Join the live flight ✈️" : "Next dram ▶"))));
 }
 
 function revealView(){
@@ -174,13 +248,18 @@ async function poll(){
   try{
     const s = await api("/api/state?pid=" + encodeURIComponent(pid));
     const curIdx = s.current ? s.current.idx : -1;
-    const key = [s.known && !!pid, s.phase, curIdx, s.done_count, s.phase==="revealed" ? s.me && s.me.total : ""].join("|");
-    const changedDram = !S || !S.current || curIdx !== S.current.idx || s.phase !== S.phase;
+    const cu = s.catchup ? `cu${s.catchup.dram.idx}${s.catchup.step}` : "";
+    const key = [s.known && !!pid, s.phase, curIdx, s.done_count, s.phase==="revealed" ? s.me && s.me.total : "", cu].join("|");
+    const prevTarget = answerTarget();
     S = s;
+    const tgt = answerTarget();
+    if (tgt !== prevTarget){
+      picks = new Set((s.catchup ? s.catchup.picks : s.my_picks) || []); dirty = false; sending = false;
+    }
     if (key !== viewKey){
-      if (changedDram && s.phase === "open"){ picks = new Set(s.my_picks || []); dirty = false; sending = false; }
-      viewKey = key; render(); window.scrollTo(0,0);
-    } else if (s.phase === "open"){ updateBar(); }
+      const scroll = !(s.catchup && cu === (viewKey.split("|")[5] || ""));
+      viewKey = key; render(); if (scroll) window.scrollTo(0,0);
+    } else if (s.catchup || s.phase === "open"){ bar(); }
     else if ($("#pc")) $("#pc").textContent = pax(s.players);
   }catch(e){ /* wifi hiccup: try again next tick */ }
 }
