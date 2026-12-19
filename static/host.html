@@ -87,9 +87,9 @@ function stage(){
     return h("div",{class:"card stage pop pairing"},
       h("div",{class:"dram-head"}, h("span",{class:"dram-num"},`DRAM ${cd.idx+1}/${S.drams.length}`),
         h("div",{}, h("h1",{},`${cd.flag} ${cd.name}`), h("div",{class:"muted",style:"font-size:20px"},cd.origin))),
-      h("div",{class:"lbl",style:"margin-top:24px;font-size:16px"},"🍽️ Recommended pairing"),
-      h("div",{class:"food",style:"font-size:56px"}, p.food || "Chef's surprise"),
-      p.biscuit ? h("div",{class:"bisc",style:"font-size:26px"}, "🍪 Sušenky: ", h("b",{}, p.biscuit), p.biscuit_en ? ` (${p.biscuit_en})` : "") : null,
+      h("div",{class:"lbl",style:"margin-top:24px;font-size:16px"},"🍽️ Primary pairing"),
+      h("div",{class:"food",style:"font-size:56px"}, p.primary || "Chef's surprise"),
+      p.secondary ? h("div",{class:"bisc",style:"font-size:26px"}, "Secondary pairing: ", h("b",{}, p.secondary)) : null,
       p.why ? h("p",{class:"why",style:"font-size:24px"}, h("b",{},"Why it works: "), p.why) : null,
       h("div",{class:"ctrl",style:"margin-top:24px"}, pourBtn,
         h("button",{class:"btn ghost",style:"max-width:220px",onclick:() => act("lobby")},"Break / photos")));

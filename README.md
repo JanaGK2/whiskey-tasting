@@ -18,7 +18,7 @@ If macOS asks "Allow incoming network connections?", click **Allow**.
 ## During the tasting
 1. **Pour dram N**: opens that dram on everyone's phone. Answers save automatically as guests tap.
 2. **Close the gate & reveal**: locks answers, shows the right flavours and scores.
-3. **Show the pairing**: shows the food, biscuits (sušenky) and why they work.
+3. **Show the pairing**: shows the primary and secondary pairing and why they work.
 4. After the last dram: **Announce the winner**.
 
 Tap any dram at the bottom of the host screen to (re)open it. Double-click a guest's name to remove them. **Reset game** (tap twice) clears everyone.

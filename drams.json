@@ -24,10 +24,9 @@
         "Tobacco"
       ],
       "pairing": {
-        "food": "Provolone",
-        "biscuit": "Brioška s máslem",
-        "biscuit_en": "butter brioche",
-        "why": "A mild, milky cheese that won't drown out a delicate dram. It lets the apple, grass and flowers shine, and the butter brioche echoes its soft, custardy side."
+        "primary": "Butter biscuits",
+        "secondary": "Macadamia nuts",
+        "why": "A light, grassy, apple-fresh dram needs something gentle. Butter biscuits echo its soft, custardy side, and creamy macadamias add richness without drowning out the herbs and flowers."
       }
     },
     {
@@ -54,10 +53,9 @@
         "Coconut"
       ],
       "pairing": {
-        "food": "Mature Parmigiano",
-        "biscuit": "Brioška s máslem",
-        "biscuit_en": "butter brioche",
-        "why": "Parmigiano is nutty and a little crunchy, just like the sugared almonds and toasted cereal in the glass. Its saltiness also makes the poached pear taste sweeter."
+        "primary": "Auricchio Provolone",
+        "secondary": "Toasted brioche with lightly salted butter",
+        "why": "Provolone's mild, slightly piquant creaminess sits nicely with poached pear and gentle spice, and its salt makes the sweetness pop. Toasted brioche echoes the toasted cereal and nutty notes."
       }
     },
     {
@@ -84,10 +82,9 @@
         "Fresh grass"
       ],
       "pairing": {
-        "food": "Milk chocolate 45%",
-        "biscuit": "Skořicové",
-        "biscuit_en": "cinnamon biscuits",
-        "why": "Creamy milk chocolate doubles down on the honey, caramel and vanilla. The cinnamon biscuits pick up the gentle spice and that wisp of smoke at the end."
+        "primary": "Apple and walnut oat biscuits",
+        "secondary": "Pecan nuts or milk chocolate with hazelnuts",
+        "why": "Honey, caramel and vanilla love baked apple and toasty oats. Pecans or hazelnut milk chocolate add a praline-like richness that matches the creamy sweetness."
       }
     },
     {
@@ -114,10 +111,9 @@
         "Tobacco"
       ],
       "pairing": {
-        "food": "Jamón serrano",
-        "biscuit": "Brioška s máslem",
-        "biscuit_en": "butter brioche",
-        "why": "Salty, fatty ham meets a waxy, seaside whisky, and the salt brings out its hidden honey. A Spanish pairing for a Spanish passport holder."
+        "primary": "Jamón de bellota",
+        "secondary": "Monggo 69% volcanic salt chocolate",
+        "why": "Nutty, acorn-fed ham meets a waxy, seaside whisky, and the salt brings out its hidden honey. A Spanish pairing for a Spanish passport holder. Salted dark chocolate plays the same sweet-and-salty game."
       }
     },
     {
@@ -145,10 +141,9 @@
         "Mint"
       ],
       "pairing": {
-        "food": "Dark chocolate 70% (St. Vincent)",
-        "biscuit": "Ovesné s ořechy",
-        "biscuit_en": "oat biscuits with nuts",
-        "why": "Bittersweet dark chocolate matches the sherry oak and spiced chocolate notes. The oat and nut biscuits echo the dried fruit and toffee."
+        "primary": "Cinnamon biscuits",
+        "secondary": "Krakakoa 75% Sulawesi or Cuba 75% dark chocolate",
+        "why": "Sherry oak, mixed spice and spiced dark chocolate are a natural match for cinnamon. A strong dark chocolate doubles down on the chocolate and dried fruit."
       }
     },
     {
@@ -176,10 +171,9 @@
         "Rosemary"
       ],
       "pairing": {
-        "food": "Milk chocolate 45%",
-        "biscuit": "Kokosky",
-        "biscuit_en": "coconut macaroons",
-        "why": "Coffee, vanilla and praline plus milk chocolate is basically a mocha praline. Coconut macaroons add a creamy, tropical sweetness."
+        "primary": "Cocoa and coconut biscuits",
+        "secondary": "Macadamia nuts or white chocolate with mango",
+        "why": "Coffee, vanilla and praline meet cocoa, and the coconut adds a creamy sweetness. Macadamias or mango white chocolate bring out the citrus and fruity side."
       }
     },
     {
@@ -207,10 +201,9 @@
         "Tobacco"
       ],
       "pairing": {
-        "food": "Dark chocolate 75% (Cuba)",
-        "biscuit": "Skořicové",
-        "biscuit_en": "cinnamon biscuits",
-        "why": "Intense Latin American cocoa is strong enough for the toasted corn, coffee and cinnamon of this Peruvian dram. The cinnamon biscuits turn the spice up even more."
+        "primary": "La Ibérica 100% Peruvian cacao",
+        "secondary": "Pecan nuts",
+        "why": "Peruvian corn meets Peruvian cacao. Pure, unsweetened cocoa stands up to the toasted corn, coffee and cinnamon, and the whisky softens its bitterness. Pecans bring out the caramelised corn and chestnut notes."
       }
     },
     {
@@ -238,10 +231,9 @@
         "Mint"
       ],
       "pairing": {
-        "food": "Pecorino Romano",
-        "biscuit": "Kakaové s kokosem",
-        "biscuit_en": "cocoa coconut biscuits",
-        "why": "A sharp, salty sheep's cheese is one of the few things that can stand up to peat smoke and pepper. The sweet cocoa coconut biscuits give a campfire-dessert contrast to finish the night."
+        "primary": "Mature Parmigiano",
+        "secondary": "Lindt 85% dark chocolate",
+        "why": "Salty, crystalline Parmigiano is strong enough to stand up to peat smoke and pepper. Very dark chocolate gives a bittersweet, campfire-dessert finish to the night."
       }
     }
   ]

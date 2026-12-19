@@ -148,9 +148,9 @@ function pairingView(){
   const d = S.current, p = d.pairing || {}, me = S.me;
   view(BRAND(), dramHead(d),
     h("div",{class:"card pop pairing"},
-      h("div",{class:"lbl"},"🍽️ Recommended pairing"),
-      h("div",{class:"food"}, p.food || "Chef's surprise"),
-      p.biscuit ? h("div",{class:"bisc"}, "🍪 Sušenky: ", h("b",{}, p.biscuit), p.biscuit_en ? ` (${p.biscuit_en})` : "") : null,
+      h("div",{class:"lbl"},"🍽️ Primary pairing"),
+      h("div",{class:"food"}, p.primary || "Chef's surprise"),
+      p.secondary ? h("div",{class:"bisc"}, "Secondary pairing: ", h("b",{}, p.secondary)) : null,
       p.why ? h("p",{class:"why"}, h("b",{},"Why it works: "), p.why) : null),
     me ? h("div",{class:"card"}, h("h3",{},`You're #${me.rank} with ${me.total} pts`), board(S.leaderboard, myName, 5)) : null);
 }
